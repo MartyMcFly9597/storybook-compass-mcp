@@ -1,8 +1,10 @@
 # Storybook Compass MCP
 
+[![CI](https://github.com/MartyMcFly9597/storybook-compass-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/MartyMcFly9597/storybook-compass-mcp/actions/workflows/ci.yml)
 [![Node 20+](https://img.shields.io/badge/node-%3E%3D20-3C873A?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-workspace-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 [![MCP](https://img.shields.io/badge/MCP-stdio-1f6feb)](https://modelcontextprotocol.io/)
+[![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 Compass is a read-only MCP server that turns any published Storybook into an AI-queryable component catalog. Point it at a Storybook URL and MCP-compatible assistants can discover components, get metadata-grounded recommendations, and build UX planning matrices — no Storybook addon, build flag, or code change required on the Storybook side.
