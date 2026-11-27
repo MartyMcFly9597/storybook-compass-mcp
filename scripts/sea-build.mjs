@@ -82,14 +82,29 @@ async function main() {
     await chmod(artifactPath, 0o755);
   }
 
-  runCommand(process.execPath, [
+  // macOS binaries are signed; the signature must be removed before injection
+  // and re-added (ad-hoc) afterwards or the binary is killed at launch.
+  if (process.platform === 'darwin') {
+    runCommand('codesign', ['--remove-signature', artifactPath]);
+  }
+
+  const postjectArgs = [
     resolvePostjectCliPath(),
     artifactPath,
     SEA_BLOB_ASSET_KEY,
     seaBlobPath,
     '--sentinel-fuse',
     SEA_SENTINEL_FUSE,
-  ]);
+  ];
+  if (process.platform === 'darwin') {
+    postjectArgs.push('--macho-segment-name', 'NODE_SEA');
+  }
+
+  runCommand(process.execPath, postjectArgs);
+
+  if (process.platform === 'darwin') {
+    runCommand('codesign', ['--sign', '-', artifactPath]);
+  }
 
   console.log(JSON.stringify({ artifactPath, target: metadata.targetLabel }, null, 2));
 }
