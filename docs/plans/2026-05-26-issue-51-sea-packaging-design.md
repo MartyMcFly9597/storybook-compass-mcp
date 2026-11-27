@@ -2,7 +2,7 @@
 
 ## Context
 
-Issue #51 proposes a standalone executable distribution path so local MCP users can run this server without a host Node install. The agreed spike scope is Windows x64 and Linux x64 in one pass, while keeping `node dist/index.js` as the maintainer/runtime baseline.
+The SEA packaging proposal (archived internal tracker) calls for a standalone executable distribution path so local MCP users can run this server without a host Node install. The agreed spike scope is Windows x64 and Linux x64 in one pass, while keeping `node dist/index.js` as the maintainer/runtime baseline.
 
 ## Goals
 

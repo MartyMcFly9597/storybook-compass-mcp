@@ -110,4 +110,4 @@ Return a simple matrix with:
 - The MCP server reads structured Storybook metadata endpoints.
 - It does not scrape rendered iframe HTML.
 - Rich docs body may be unavailable in v1 structured metadata.
-- Raw Storybook inspection (#12) remains deferred until there is a concrete debugging need and should stay opt-in and lower-trust than structured metadata.
+- Raw Storybook inspection (#4) remains deferred until there is a concrete debugging need and should stay opt-in and lower-trust than structured metadata.

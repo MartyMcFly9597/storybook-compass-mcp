@@ -27,6 +27,6 @@ The server needs explicit, testable rules for supported Storybook metadata shape
 
 ## Evidence
 
-- Issue: #19
+- Issue: archived internal tracker (pre-public history)
 - Fixtures: `tests/fixtures/storybook-index-*.json`, `tests/fixtures/storybook-stories-v3-*.json`
 - Historical decision doc (removed in cleanup): commit `c60f3ee`

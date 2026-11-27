@@ -132,7 +132,7 @@ Connect from VS Code MCP:
 }
 ```
 
-`STORYBOOK_BASE_URL` is required. Point it at the base URL of any published Storybook that serves `/index.json` (Storybook 7+). The example above uses IBM's public Carbon Design System Storybook so you can try the tools immediately.
+`STORYBOOK_BASE_URL` is required. Point it at the base URL of any published Storybook that serves `/index.json` (Storybook 7+). The example above uses IBM's public Carbon Design System Storybook so you can try the tools immediately. The value is validated as an absolute HTTP(S) URL; missing or invalid values return an `INVALID_INPUT` error envelope.
 
 ### SEA Executable
 
@@ -244,7 +244,7 @@ npm run smoke-test
 - These tools do not return authoritative design token values, color values, spacing scales, or generated CSS.
 - For authoritative values and confirmed dependencies, verify in the design system docs/source.
 - Framework-specific examples are design guidance when working in other frameworks unless compatible packages exist.
-- Raw Storybook inspection (#12) is deferred until there is a real debugging need.
+- Raw Storybook inspection (#4) is deferred until there is a real debugging need.
 - Any future raw iframe or rendered-doc inspection should remain opt-in, bounded, and lower-trust than structured metadata.
 
 ## How To Interpret Results

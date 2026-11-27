@@ -28,6 +28,6 @@ The project needs one clear runtime path for MCP clients while maintaining contr
 
 ## Evidence
 
-- Issue: #20
+- Issue: archived internal tracker (pre-public history)
 - Runtime guidance: `README.md`
 - Historical decision doc (removed in cleanup): commit `c60f3ee`

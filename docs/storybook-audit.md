@@ -4,7 +4,7 @@ Status: 🧾 Historical audit snapshot (captured 2026-05-21). Treat endpoint cou
 
 - Audit date: 2026-05-21
 - Storybook base URL: https://storybook.example.com
-- Scope: Issue #13 only (audit + extraction strategy)
+- Scope: initial audit + extraction strategy only
 
 ## 🗂️ Endpoint Inventory
 
@@ -96,9 +96,9 @@ Conclusion:
 3. Capture minimally required fields for v1:
    - `id`, `title`, `name`, `type`, `tags`, `importPath`, `fileName` (when present).
 4. Treat args/controls/docs-body as optional enrichments and mark unsupported when absent.
-5. Avoid runtime HTML parsing in #13 scope; document it as an optional follow-up capability.
+5. Avoid runtime HTML parsing in audit scope; document it as an optional follow-up capability.
 
-## 🧱 Recommended Schema Sketch For #14
+## 🧱 Recommended Schema Sketch For Normalization
 
 Proposed normalized record per story/docs entry:
 
@@ -134,21 +134,21 @@ Structured args/controls coverage is below 50% (observed at 0% in sampled payloa
 
 Recommendation:
 
-- For #14 and #2 planning, declare args/controls as **best-effort, non-blocking** fields for v1.
+- For schema normalization and runtime tooling planning, declare args/controls as **best-effort, non-blocking** fields for v1.
 - Keep v1 contract focused on discoverability metadata (id/title/name/type/tags/import path).
 - If product requirements require controls data, plan a separate scoped task for runtime/DOM extraction with explicit performance and reliability constraints.
 
 ## 🤝 Handoff Notes
 
-### For #14 (schema and normalization)
+### For schema and normalization work
 
 - Implement the normalized schema above using `/index.json` + `/stories.json` as primary inputs.
 - Persist coverage metrics so downstream consumers can reason about missing fields.
 - Add explicit nullability for optional fields (`args`, `argTypes`, docs content).
 
-### For #2 (runtime component tooling)
+### For runtime component tooling
 
-- Consume normalized #14 outputs only.
+- Consume normalized schema outputs only.
 - Do not rely on runtime HTML parsing for baseline behavior.
 - Surface unsupported fields clearly to clients (for example: `argsUnavailable: true`).
 

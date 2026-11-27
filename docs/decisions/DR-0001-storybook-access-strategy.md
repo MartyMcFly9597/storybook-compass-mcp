@@ -28,5 +28,5 @@ The server needs a stable, read-only way to discover Compass data with predictab
 
 ## Evidence
 
-- Issue: #17
+- Issue: archived internal tracker (pre-public history)
 - Historical decision doc (removed in cleanup): commit `c60f3ee`

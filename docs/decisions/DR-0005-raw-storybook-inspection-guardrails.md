@@ -28,5 +28,5 @@ Optional raw Storybook inspection can add useful detail but increases safety and
 
 ## Evidence
 
-- Issue: #62
+- Issue: archived internal tracker (pre-public history)
 - Historical decision doc (removed in cleanup): commit `c60f3ee`

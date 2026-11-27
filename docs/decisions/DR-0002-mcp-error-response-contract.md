@@ -30,6 +30,6 @@ Tool handlers and metadata client failures need one consistent error envelope fo
 
 ## Evidence
 
-- Issue: #18
+- Issue: archived internal tracker (pre-public history)
 - Implementation: `src/error-contract.ts`
 - Historical decision doc (removed in cleanup): commit `c60f3ee`

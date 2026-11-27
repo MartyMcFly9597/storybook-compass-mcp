@@ -97,5 +97,5 @@ Use the standard MCP error envelope and keep behavior deterministic:
 
 ## Evidence
 
-- Issue: #74
+- Issue: archived internal tracker (pre-public history)
 - Guardrails baseline: `docs/decisions/DR-0005-raw-storybook-inspection-guardrails.md`
