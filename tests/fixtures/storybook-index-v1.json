@@ -1,0 +1,12 @@
+{
+  "v": 5,
+  "entries": {
+    "button--primary": {
+      "id": "button--primary",
+      "title": "Components/Button",
+      "name": "Primary",
+      "type": "story",
+      "importPath": "./src/button.stories.ts"
+    }
+  }
+}

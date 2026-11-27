@@ -1,0 +1,242 @@
+name: SEA Spike Packaging
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/sea-spike.yml'
+      - 'scripts/sea-*.mjs'
+      - 'src/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-verify:
+    name: SEA ${{ matrix.id }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: win-x64
+            os: windows-latest
+          - id: linux-x64
+            os: ubuntu-latest
+          - id: macos-x64
+            os: macos-13
+          - id: macos-arm64
+            os: macos-latest
+
+    env:
+      SEA_TARGET_ID: ${{ matrix.id }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Package SEA executable
+        run: pnpm package:sea
+
+      - name: Collect SEA artifact metadata
+        shell: bash
+        run: |
+          node <<'EOF'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const crypto = require('node:crypto');
+
+          const seaDir = path.resolve('dist', 'sea');
+          const files = fs
+            .readdirSync(seaDir)
+            .map((name) => path.join(seaDir, name))
+            .filter((filePath) => fs.statSync(filePath).isFile());
+
+          const artifacts = files.map((filePath) => {
+            const buffer = fs.readFileSync(filePath);
+            return {
+              fileName: path.basename(filePath),
+              bytes: buffer.length,
+              sha256: crypto.createHash('sha256').update(buffer).digest('hex'),
+            };
+          });
+
+          const payload = {
+            generatedAt: new Date().toISOString(),
+            runnerOs: process.env.RUNNER_OS,
+            nodeVersion: process.version,
+            artifacts,
+          };
+
+          fs.writeFileSync(path.join(seaDir, 'artifact-metadata.json'), `${JSON.stringify(payload, null, 2)}\n`);
+          EOF
+
+      - name: Sign SEA executable (optional, Windows)
+        id: sign
+        if: runner.os == 'Windows' && secrets.SEA_SIGN_CERT_THUMBPRINT != ''
+        shell: pwsh
+        env:
+          SEA_SIGN_CERT_THUMBPRINT: ${{ secrets.SEA_SIGN_CERT_THUMBPRINT }}
+          SEA_SIGNTOOL_PATH: ${{ vars.SEA_SIGNTOOL_PATH }}
+          SEA_SIGN_DIGEST_ALG: ${{ vars.SEA_SIGN_DIGEST_ALG }}
+          SEA_SIGN_TIMESTAMP_DIGEST_ALG: ${{ vars.SEA_SIGN_TIMESTAMP_DIGEST_ALG }}
+          SEA_SIGN_TIMESTAMP_URL: ${{ vars.SEA_SIGN_TIMESTAMP_URL }}
+          SEA_SIGN_FILE_DESCRIPTION: ${{ vars.SEA_SIGN_FILE_DESCRIPTION }}
+        run: pnpm sign:sea:win
+
+      - name: Verify SEA executable over MCP stdio
+        id: verify
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          pnpm verify:sea 2>&1 | tee dist/sea/verify.log
+
+      - name: Annotate SEA verification outcome
+        if: always()
+        shell: bash
+        run: |
+          sign_status="not_configured"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            if [[ "${{ steps.sign.outcome }}" == "success" ]]; then
+              sign_status="signed"
+            elif [[ "${{ steps.sign.outcome }}" == "failure" ]]; then
+              sign_status="sign_failed"
+            elif [[ "${{ steps.sign.outcome }}" == "skipped" ]]; then
+              sign_status="unsigned"
+            fi
+          fi
+
+          if [[ "${{ steps.verify.outcome }}" == "success" ]]; then
+            {
+              echo "## SEA verification"
+              echo "- Outcome: success"
+              echo "- Runner OS: $RUNNER_OS"
+              echo "- Sign status: $sign_status"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if grep -q '"reason": "managed_windows_policy_block"' dist/sea/verify.log; then
+            echo "::warning title=SEA managed policy block::Executable launch was blocked by managed Windows policy (EPERM)."
+            {
+              echo "## SEA verification"
+              echo "- Outcome: managed policy block"
+              echo "- Runner OS: $RUNNER_OS"
+              echo "- Sign status: $sign_status"
+              echo "- Action: signing remains a release gate for Windows distribution"
+            } >> "$GITHUB_STEP_SUMMARY"
+
+            if [[ "$RUNNER_OS" == "Windows" ]]; then
+              exit 0
+            fi
+          fi
+
+          echo "::error title=SEA verification failed::Verification failed for reasons other than managed policy block."
+          {
+            echo "## SEA verification"
+            echo "- Outcome: failure"
+            echo "- Runner OS: $RUNNER_OS"
+            echo "- Sign status: $sign_status"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Build SEA verification report artifact
+        if: always()
+        run: pnpm report:sea
+
+      - name: Publish SEA report in step summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo ""
+            echo "## SEA report artifact"
+            echo "- Path: dist/sea/spike-verification-report.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload SEA artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sea-${{ matrix.id }}
+          path: |
+            dist/sea/*
+
+  publish-latest-release:
+    name: Publish SEA Latest Release Assets
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs:
+      - package-and-verify
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download SEA artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist/downloaded-sea
+          pattern: sea-*
+
+      - name: Prepare release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/release
+
+          win_bin="$(find dist/downloaded-sea -type f -name 'storybook-compass-mcp-v*-win-x64.exe' | head -n 1 || true)"
+          linux_bin="$(find dist/downloaded-sea -type f -name 'storybook-compass-mcp-v*-linux-x64' | head -n 1 || true)"
+          mac_x64_bin="$(find dist/downloaded-sea -type f -name 'storybook-compass-mcp-v*-macos-x64' | head -n 1 || true)"
+          mac_bin="$(find dist/downloaded-sea -type f -name 'storybook-compass-mcp-v*-macos-arm64' | head -n 1 || true)"
+
+          if [[ -z "$win_bin" || -z "$linux_bin" || -z "$mac_x64_bin" || -z "$mac_bin" ]]; then
+            echo "::error::Missing one or more SEA binaries in downloaded artifacts."
+            find dist/downloaded-sea -type f | sort
+            exit 1
+          fi
+
+          cp "$win_bin" dist/release/
+          cp "$linux_bin" dist/release/
+          cp "$mac_x64_bin" dist/release/
+          cp "$mac_bin" dist/release/
+
+          cp "$win_bin" dist/release/storybook-compass-mcp-latest-win-x64.exe
+          cp "$linux_bin" dist/release/storybook-compass-mcp-latest-linux-x64
+          cp "$mac_x64_bin" dist/release/storybook-compass-mcp-latest-macos-x64
+          cp "$mac_bin" dist/release/storybook-compass-mcp-latest-macos-arm64
+
+      - name: Publish mutable latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sea-latest
+          name: SEA Latest
+          body: |
+            Auto-updated SEA binaries from main.
+
+            Includes versioned artifacts and mutable latest aliases:
+            - storybook-compass-mcp-latest-win-x64.exe
+            - storybook-compass-mcp-latest-linux-x64
+            - storybook-compass-mcp-latest-macos-x64
+            - storybook-compass-mcp-latest-macos-arm64
+          draft: false
+          prerelease: false
+          make_latest: false
+          files: |
+            dist/release/*

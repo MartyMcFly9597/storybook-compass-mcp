@@ -1,0 +1,45 @@
+{
+  "name": "storybook-compass-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Read-only MCP server that turns any published Storybook into an AI-queryable component catalog.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check:validation-freshness": "node scripts/check-validation-freshness.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings=0",
+    "package:sea": "pnpm build && node scripts/sea-build.mjs",
+    "package:sea:signed:win": "pnpm package:sea && pnpm sign:sea:win && pnpm verify:sea",
+    "report:sea": "node scripts/sea-report.mjs",
+    "sign:sea:win": "node scripts/sea-sign-win.mjs",
+    "verify:sea:local-report": "node scripts/sea-verify-local-report.mjs",
+    "start": "node dist/index.js",
+    "smoke-test": "node scripts/smoke-test.mjs",
+    "test": "vitest run",
+    "verify:sea": "node scripts/sea-verify.mjs",
+    "verify:sea:managed": "node scripts/sea-verify-managed.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^22.15.30",
+    "esbuild": "^0.28.0",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^16.5.0",
+    "postject": "1.0.0-alpha.6",
+    "prettier": "^3.6.2",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.46.2",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

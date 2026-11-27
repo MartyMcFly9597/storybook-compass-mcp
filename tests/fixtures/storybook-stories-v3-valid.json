@@ -1,0 +1,17 @@
+{
+  "v": 3,
+  "stories": {
+    "core-button--primary": {
+      "id": "core-button--primary",
+      "title": "Core/Button",
+      "name": "Primary",
+      "importPath": "/src/button.stories.ts",
+      "tags": ["autodocs"],
+      "args": { "size": "md" },
+      "argTypes": { "size": { "control": "select" } },
+      "parameters": {
+        "fileName": "src/button.stories.ts"
+      }
+    }
+  }
+}

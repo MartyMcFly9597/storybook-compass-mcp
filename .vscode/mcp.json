@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "storybook-compass-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["dist/index.js"],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "STORYBOOK_BASE_URL": "https://react.carbondesignsystem.com"
+      }
+    }
+  }
+}

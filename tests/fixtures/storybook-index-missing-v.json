@@ -1,0 +1,10 @@
+{
+  "entries": {
+    "button--secondary": {
+      "id": "button--secondary",
+      "title": "Components/Button",
+      "name": "Secondary",
+      "type": "story"
+    }
+  }
+}
