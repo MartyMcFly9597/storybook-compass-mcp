@@ -35,6 +35,7 @@ jobs:
 
     env:
       SEA_TARGET_ID: ${{ matrix.id }}
+      SEA_SIGN_CERT_THUMBPRINT: ${{ secrets.SEA_SIGN_CERT_THUMBPRINT }}
 
     steps:
       - name: Checkout
@@ -89,10 +90,9 @@ jobs:
 
       - name: Sign SEA executable (optional, Windows)
         id: sign
-        if: runner.os == 'Windows' && secrets.SEA_SIGN_CERT_THUMBPRINT != ''
+        if: runner.os == 'Windows' && env.SEA_SIGN_CERT_THUMBPRINT != ''
         shell: pwsh
         env:
-          SEA_SIGN_CERT_THUMBPRINT: ${{ secrets.SEA_SIGN_CERT_THUMBPRINT }}
           SEA_SIGNTOOL_PATH: ${{ vars.SEA_SIGNTOOL_PATH }}
           SEA_SIGN_DIGEST_ALG: ${{ vars.SEA_SIGN_DIGEST_ALG }}
           SEA_SIGN_TIMESTAMP_DIGEST_ALG: ${{ vars.SEA_SIGN_TIMESTAMP_DIGEST_ALG }}

@@ -12,6 +12,6 @@ Rules:
 
 ## Active Artifacts
 
-| Artifact                         | Purpose                                                                          | Owner       | Last Verified |
-| -------------------------------- | -------------------------------------------------------------------------------- | ----------- | ------------- |
-| booking-flow-component-matrix.md | Validate booking-flow component recommendations against current Compass metadata | Maintainers | 2026-05-25    |
+| Artifact                         | Purpose                                                                                         | Owner       | Last Verified |
+| -------------------------------- | ----------------------------------------------------------------------------------------------- | ----------- | ------------- |
+| booking-flow-component-matrix.md | Validate booking-flow component recommendations against live public Storybook metadata (Carbon) | Maintainers | 2026-11-27    |
